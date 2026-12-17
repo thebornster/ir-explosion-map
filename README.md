@@ -26,7 +26,7 @@ The IR Explosion Map visualizes explosion events in Iran, based on citizen-submi
 ## Architecture
 
 * **Frontend:** Single-file HTML with inline CSS/JS (`index.html`)
-* **Data Pipeline:** Python scripts (`gpt-scripts/`); in production they ran as GitHub Actions workflows in a separate private repository
+* **Data Pipeline:** Python scripts (`gpt-scripts/`); in production they ran as GitHub Actions workflows in a separate private repository, since deleted
 * **API:** Vercel Serverless Functions (`api/fetchMarkers.js`, `api/submitMarker.js`)
 * **Database:** Airtable
 * **Hosting:** Vercel
@@ -47,7 +47,7 @@ The IR Explosion Map visualizes explosion events in Iran, based on citizen-submi
 
 The scripts in `gpt-scripts/` are the first version of the pipeline and stop at
 `final_analysis.jsonl`. In production (June–July 2025) the pipeline ran from a
-separate private repository as GitHub Actions workflows: a scheduled scraper,
+separate private repository (since deleted) as GitHub Actions workflows: a scheduled scraper,
 a scheduled processing and analysis job, and a push-to-Airtable job that ran on
 each push. That later version used `o3-mini` for cleaning and `gpt-4o` for
 analysis. The schedules are now disabled.
