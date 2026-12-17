@@ -1,5 +1,12 @@
 {
   "name": "ir-explosion-map",
   "private": true,
-  "version": "1.0.0"
+  "version": "1.0.0",
+  "description": "Leaflet map of explosion reports in Iran, served by Vercel functions backed by Airtable",
+  "type": "module",
+  "scripts": {
+    "dev": "npx vercel dev",
+    "deploy": "npx vercel --prod"
+  },
+  "license": "MIT"
 }

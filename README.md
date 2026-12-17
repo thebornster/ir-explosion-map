@@ -1,8 +1,10 @@
-# nfejar.online - IR Explosion Map
+# IR Explosion Map (nfejar.online)
+
+> The site nfejar.online is offline and the domain no longer resolves. The code here is the full frontend and API; see [Local Development](#local-development) to run it.
 
 ## Overview
 
-nfejar.online visualizes explosion events in Iran, based on citizen-submitted reports from Telegram. The platform aggregates, processes, and analyzes reports to provide approximate locations, event types, and target classifications. The website aims to inform the general public about areas affected by explosions.
+The IR Explosion Map visualizes explosion events in Iran, based on citizen-submitted reports from Telegram. The platform aggregates, processes, and analyzes reports to provide approximate locations, event types, and target classifications. The website aims to inform the general public about areas affected by explosions.
 
 ## Features
 
@@ -17,31 +19,38 @@ nfejar.online visualizes explosion events in Iran, based on citizen-submitted re
   * Link to original Telegram reports
 * City/event search functionality with autocomplete.
 * Side panel for submitting new event reports to Airtable.
-* Data updates automatically on a scheduled interval.
+* Data refreshed from Airtable on page load.
 * Toast notifications for user feedback.
 * Mobile responsive layout.
 
 ## Architecture
 
 * **Frontend:** Single-file HTML with inline CSS/JS (`index.html`)
-* **Backend/Data Pipeline:** Python scripts executed via GitHub Actions
+* **Data Pipeline:** Python scripts (`gpt-scripts/`); in production they ran as GitHub Actions workflows in a separate private repository
 * **API:** Vercel Serverless Functions (`api/fetchMarkers.js`, `api/submitMarker.js`)
 * **Database:** Airtable
 * **Hosting:** Vercel
-* **External APIs:** OpenAI API (GPT-3.5 & GPT-4.5)
+* **External APIs:** OpenAI API (see the models below)
 
 ### Pipeline Overview
 
 1. **Scraping:** Reports are gathered from Telegram (bot located in a separate repository).
-2. **Pre-Clustering:** Similar reports are grouped together.
-3. **GPT-3.5 Cleaning:** Each report is translated and structured into JSON.
-4. **GPT-4.5 Analysis:** Clusters or individual reports are analyzed to determine:
+2. **Cleaning** (`process_reports.py`): each report is translated and structured into JSON with `gpt-3.5-turbo`.
+3. **Pre-Clustering** (`group_reports.py`): similar reports are grouped together.
+4. **Analysis** (`analyze_clusters.py`): clusters or individual reports are analyzed with `gpt-4-turbo` to determine:
 
    * Event type
    * Likely target type
    * Estimated latitude and longitude
    * Summary reasoning in Farsi
 5. **Database Integration:** Structured results are saved to Airtable.
+
+The scripts in `gpt-scripts/` are the first version of the pipeline and stop at
+`final_analysis.jsonl`. In production (June–July 2025) the pipeline ran from a
+separate private repository as GitHub Actions workflows: a scheduled scraper,
+a scheduled processing and analysis job, and a push-to-Airtable job that ran on
+each push. That later version used `o3-mini` for cleaning and `gpt-4o` for
+analysis. The schedules are now disabled.
 6. **Website Rendering:** Data is fetched from Airtable via serverless API and displayed on the map.
 
 ## Deployment
@@ -61,8 +70,8 @@ AIRTABLE_BASE_ID       — Airtable base ID
 For local development with API routes, use the Vercel CLI:
 
 ```bash
-npm i -g vercel
-vercel dev
+cp .env.example .env   # fill in your own Airtable tokens and base id
+npm run dev            # runs `vercel dev` via npx
 ```
 
 ## Usage
@@ -71,7 +80,6 @@ vercel dev
 * Click markers to inspect event details.
 * Use the search bar to locate events by city or description.
 * Click "ثبت رویداد" to submit new event reports.
-* Note: Data updates may have slight delays due to scheduled GitHub Actions.
 
 ## Limitations
 
@@ -91,7 +99,7 @@ vercel dev
 
 ## Acknowledgments
 
-* OpenAI for GPT-3.5 and GPT-4.5 APIs.
+* OpenAI for the GPT APIs.
 * Airtable for database management.
 * Vercel for hosting.
 * Citizen reporters on Telegram whose submissions power this platform.
