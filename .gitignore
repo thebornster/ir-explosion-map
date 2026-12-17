@@ -29,3 +29,7 @@ dist-ssr
 .env.*.local
 
 gitleaks-report.json
+
+# stray git mirrors and Telegram sessions
+*.git/
+*.session
